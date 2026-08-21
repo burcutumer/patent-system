@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: patent_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: patent_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SecretPassword123!
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - patent_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d patent_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: patent_rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: SecretPassword123!
+    ports:
+      - "5672:5672"   # AMQP Bağlantı Portu (.NET MassTransit için)
+      - "15672:15672" # RabbitMQ Yönetim Paneli (Web UI)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - patent_network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: patent_elasticsearch
+    restart: always
+    environment:
+      - node.name=elasticsearch
+      - cluster.name=patent-cluster
+      - discovery.type=single-node
+      - xpack.security.enabled=false # Geliştirme ortamı için SSL/Parola devre dışı
+      - "ES_JAVA_OPTS=-Xms1g -Xmx1g" # RAM kullanımı sınırlaması (1GB)
+    ports:
+      - "9200:9200" # REST API Portu
+      - "9300:9300" # Node iletişim portu
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - patent_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q 'green\\|yellow'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    container_name: patent_kibana
+    restart: always
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601" # Kibana Web UI Portu
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - patent_network
+
+volumes:
+  postgres_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+
+networks:
+  patent_network:
+    driver: bridge

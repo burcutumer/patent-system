@@ -2,6 +2,24 @@ version: '3.8'
 
 services:
 
+  api:
+    build:
+      context: .
+      dockerfile: API/Dockerfile
+    container_name: patent_api
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=patent_db;Username=postgres;Password=SecretPassword123!
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - patent_network
+
   postgres:
     image: postgres:16-alpine
     container_name: patent_postgres

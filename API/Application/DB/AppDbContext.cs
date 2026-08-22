@@ -1,9 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
-namespace Application.Common
+namespace Application.DB
 {
     public class AppDbContext : DbContext
     {
@@ -16,5 +14,19 @@ namespace Application.Common
         public DbSet<PatentApplicant> PatentApplicants => Set<PatentApplicant>();
         public DbSet<PatentInventor> PatentInventors => Set<PatentInventor>();
         public DbSet<PatentTechnology> PatentTechnologies => Set<PatentTechnology>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<PatentApplicant>()
+                .HasKey(pa => new { pa.PatentId, pa.ApplicantId });
+
+            modelBuilder.Entity<PatentInventor>()
+                .HasKey(pi => new { pi.PatentId, pi.InventorId });
+
+            modelBuilder.Entity<PatentTechnology>()
+                .HasKey(pt => new { pt.PatentId, pt.TechnologyId });
+        }
     }
 }

@@ -5,16 +5,15 @@ using System.Threading.Tasks;
 
 namespace Domain.DTOs
 {
-    public class PatentSearchDocumentDTO
+    public class PatentSearchDTO
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string PatentNumber { get; set; } = string.Empty;
         public DateTime? ApplicationDate { get; set; }
 
-        public List<string> Applicants { get; set; } = new();
-        public List<string> Inventors { get; set; } = new();
-        public List<string> Technologies { get; set; } = new();
-        public List<string> Products { get; set; } = new();
+        public List<string> PatentApplicants { get; set; } = new();
+        public List<string> PatentInventors { get; set; } = new();
+        public List<string> PatentTechnologies { get; set; } = new();
     }
 }

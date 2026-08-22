@@ -10,8 +10,7 @@ namespace Domain.Entities
         public int Id { get; set; }
         public string Title { get; set; } = "";
         public string PatentNumber { get; set; } = "";
-        public DateTime FilingDate { get; set; }
-
+        public DateTime ApplicationDate { get; set; }
         public ICollection<PatentApplicant> PatentApplicants { get; set; } = new List<PatentApplicant>();
         public ICollection<PatentInventor> PatentInventors { get; set; } = new List<PatentInventor>();
         public ICollection<PatentTechnology> PatentTechnologies { get; set; } = new List<PatentTechnology>();

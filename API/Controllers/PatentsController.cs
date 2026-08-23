@@ -5,6 +5,8 @@ using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Domain.DTOs;
 using API.Domain.DTOs;
+using Domain.Events;
+using MassTransit;
 
 namespace API.Controllers;
 
@@ -13,10 +15,12 @@ namespace API.Controllers;
 public class PatentsController : ControllerBase
 {
     private readonly AppDbContext context;
+    private readonly IPublishEndpoint publishEndpoint;
 
-    public PatentsController(AppDbContext context)
+    public PatentsController(AppDbContext context, IPublishEndpoint publishEndpoint)
     {
         this.context = context;
+        this.publishEndpoint = publishEndpoint;
     }
 
     [HttpGet]
@@ -126,7 +130,20 @@ public class PatentsController : ControllerBase
         context.Patents.Add(patent);
         await context.SaveChangesAsync();
 
-        return Ok(patent.ToPatentSearchDTO());
+        var dto = patent.ToPatentSearchDTO();
+
+        await publishEndpoint.Publish(new PatentCreatedEvent
+        {
+            Id = dto.Id,
+            Title = dto.Title,
+            PatentNumber = dto.PatentNumber,
+            ApplicationDate = dto.ApplicationDate,
+            PatentApplicants = dto.PatentApplicants,
+            PatentInventors = dto.PatentInventors,
+            PatentTechnologies = dto.PatentTechnologies
+        });
+
+        return Ok(dto);
     }
 }
 
